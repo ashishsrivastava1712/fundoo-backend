@@ -20,6 +20,7 @@ It provides JWT-secured authentication with email verification, Redis-backed log
 8. [REST API Reference](#8-rest-api-reference)
 9. [Prerequisites & Setup Instructions](#9-prerequisites--setup-instructions)
 10. [Execution Steps](#10-execution-steps)
+10a. [How to Start the Application](#how-to-start-the-application)
 11. [Testing Instructions](#11-testing-instructions)
 12. [Author](#12-author)
 
@@ -623,6 +624,66 @@ java -jar target/fundoo-notes-0.0.1-SNAPSHOT.jar
 ```
 
 The API listens on **`http://localhost:8080`** (health check: `http://localhost:8080/actuator/health`).
+
+---
+
+## How to Start the Application
+
+Quick-start checklist to launch **Fundoo Notes Backend** from scratch:
+
+### Step 1: Clone & Switch to `develop`
+```bash
+git clone https://github.com/ashishsrivastava1712/fundoo-backend.git
+cd fundoo-backend
+git checkout develop
+```
+
+### Step 2: Start Required Backing Services
+Make sure the following local services are running before launching Spring Boot:
+1. **MySQL 8+** (`localhost:3306`) with database `fundoo_notes` created (`CREATE DATABASE IF NOT EXISTS fundoo_notes;`)
+2. **Redis** (`localhost:6379`)
+3. **Apache ActiveMQ** (`tcp://localhost:61616`)
+4. **RabbitMQ** (`localhost:5672`)
+
+### Step 3: Configure Credentials (Optional Environment Overrides)
+```powershell
+# Windows PowerShell
+$env:JWT_SECRET = "<BASE64_256BIT_SECRET>"
+$env:SPRING_MAIL_USERNAME = "<YOUR_GMAIL_ADDRESS>"
+$env:SPRING_MAIL_PASSWORD = "<YOUR_GMAIL_APP_PASSWORD>"
+```
+
+### Step 4: Start the Spring Boot Server
+**Option A — Maven Wrapper (Recommended):**
+```bash
+# Windows
+.\mvnw.cmd spring-boot:run
+
+# macOS / Linux
+./mvnw spring-boot:run
+```
+
+**Option B — Executable JAR:**
+```bash
+./mvnw clean package -DskipTests
+java -jar target/fundoo-notes-0.0.1-SNAPSHOT.jar
+```
+
+**Option C — Docker:**
+```bash
+docker build -t fundoo-backend .
+docker run -p 8080:8080 fundoo-backend
+```
+
+**Option D — IntelliJ IDEA:**
+Run `src/main/java/com/fundoo/notes/FundooNotesApplication.java`.
+
+### Step 5: Verify the Backend is Running
+```bash
+curl http://localhost:8080/actuator/health
+# Expected response: {"status":"UP"}
+```
+Once running on **`http://localhost:8080`**, start `fundoo-frontend` on **`http://localhost:5173`** (see [Section 5](#5-how-to-connect-backend-to-frontend)).
 
 ---
 
