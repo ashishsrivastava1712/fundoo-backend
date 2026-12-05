@@ -20,6 +20,7 @@ It provides JWT-secured authentication with email verification, Redis-backed log
 8. [REST API Reference](#8-rest-api-reference)
 9. [Prerequisites & Setup Instructions](#9-prerequisites--setup-instructions)
 10. [Execution Steps](#10-execution-steps)
+10b. [How to Clone, Set Up & Run (For Other Users)](#how-to-clone-set-up--run-for-other-users)
 10a. [How to Start the Application](#how-to-start-the-application)
 11. [Testing Instructions](#11-testing-instructions)
 12. [Author](#12-author)
@@ -624,6 +625,81 @@ java -jar target/fundoo-notes-0.0.1-SNAPSHOT.jar
 ```
 
 The API listens on **`http://localhost:8080`** (health check: `http://localhost:8080/actuator/health`).
+
+---
+
+## How to Clone, Set Up & Run (For Other Users)
+
+Anyone cloning this repository onto a new machine (reviewers, teammates, or contributors) can get up and running in a few minutes:
+
+### 1. Check Prerequisites
+- **Git** (`git --version`)
+- **JDK 21 LTS** (`java -version`)
+- **MySQL 8.0+** (`localhost:3306`), **Redis** (`localhost:6379`), **ActiveMQ** (`localhost:61616`), **RabbitMQ** (`localhost:5672`)
+- *(All 263 pure unit tests run offline without MySQL/Redis/brokers; Maven Wrapper `./mvnw` / `.\mvnw.cmd` is included.)*
+
+### 2. Clone the Repository
+```bash
+# Option A: HTTPS (recommended for quick cloning)
+git clone https://github.com/ashishsrivastava1712/fundoo-backend.git
+cd fundoo-backend
+
+# Option B: SSH (if you have GitHub SSH keys configured)
+git clone git@github.com:ashishsrivastava1712/fundoo-backend.git
+cd fundoo-backend
+```
+*(If you plan to submit changes via Pull Request, click **Fork** on GitHub first and clone your forked repository URL instead.)*
+
+### 3. Switch to the Code Branch (`develop`)
+> **Important:** The default `main` branch contains only the project documentation (`README.md`). All application source code and automated tests live on the **`develop`** branch.
+
+```bash
+git fetch --all
+git checkout develop
+```
+
+### 4. Configure Your Local Machine
+1. Create the MySQL database on your machine:
+   ```sql
+   CREATE DATABASE IF NOT EXISTS fundoo_notes;
+   ```
+2. Update your local MySQL credentials in `src/main/resources/application.properties` and set environment variables for **your own** JWT secret & Gmail SMTP App Password:
+   ```powershell
+   # Windows PowerShell
+   $env:JWT_SECRET = "<YOUR_BASE64_256BIT_SECRET>"
+   $env:SPRING_MAIL_USERNAME = "<YOUR_GMAIL_ADDRESS>"
+   $env:SPRING_MAIL_PASSWORD = "<YOUR_GMAIL_APP_PASSWORD>"
+   ```
+   ```bash
+   # macOS / Linux
+   export JWT_SECRET="<YOUR_BASE64_256BIT_SECRET>"
+   export SPRING_MAIL_USERNAME="<YOUR_GMAIL_ADDRESS>"
+   export SPRING_MAIL_PASSWORD="<YOUR_GMAIL_APP_PASSWORD>"
+   ```
+   *(Never commit your real passwords or secrets to Git.)*
+
+### 5. Run Tests & Start the Application
+```bash
+# 1. Run all 263 offline unit tests (no DB or brokers required)
+# Windows PowerShell
+.\mvnw.cmd test "-Dtest=!FundooNotesApplicationTests,!*RepositoryTest"
+# macOS / Linux
+./mvnw test -Dtest='!FundooNotesApplicationTests,!*RepositoryTest'
+
+# 2. Start the Spring Boot backend on http://localhost:8080
+# Windows
+.\mvnw.cmd spring-boot:run
+# macOS / Linux
+./mvnw spring-boot:run
+```
+**IDE Setup (IntelliJ IDEA / Eclipse / VS Code):** Import as a Maven project (`pom.xml`), select JDK 21, configure environment variables in Run Configurations, and run `com.fundoo.notes.FundooNotesApplication`.
+
+**Verify:** `curl http://localhost:8080/actuator/health` → `{"status":"UP"}`. Then clone and start the companion frontend (`https://github.com/ashishsrivastava1712/fundoo-frontend`) on `http://localhost:5173`.
+
+### 6. Common First-Time Setup Tips
+- **Don't see `src/` after cloning?** Run `git checkout develop` — you are still on the documentation-only `main` branch.
+- **Port conflict (`8080` or `5173` already in use)?** Stop the process occupying the port or override the port locally before starting.
+- **Permission error on `./mvnw` (macOS/Linux)?** Run `chmod +x mvnw` once before executing `./mvnw`.
 
 ---
 
